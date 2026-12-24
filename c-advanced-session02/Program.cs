@@ -1,4 +1,5 @@
 ﻿using System.Collections;
+using System.Drawing;
 using System.Reflection.Emit;
 using System.Xml.Linq;
 
@@ -59,6 +60,17 @@ namespace c_advanced_session02
             return result;
         }
 
+        static List<Product> FilterProducts (List<Product> products , Predicate<Product> filter)
+        {
+            List<Product> result = new();
+            foreach(var product in products)
+            {
+                if (filter(product))
+                    result.Add(product);
+            }
+            return result;
+        }
+
         static void Main(string[] args)
         {
             #region Smart Product Search 
@@ -79,7 +91,7 @@ namespace c_advanced_session02
             //    = SearchProducuts(catalog, product => product.Category == "Clothing" && product.Price < 100);
             //PrintResult("Clothing Under $100", ClothingUnderHundredDollars);
 
-
+            // we used Func<> delegate because it refers to method that return a value not void 
             #endregion
 
             #region Custom Report Generator 
@@ -100,29 +112,50 @@ namespace c_advanced_session02
             //    => Console.WriteLine($"[{product.Category}] {product.Name} | Price: ${product.Price} | Stock: {product.Stock} ");
             //Console.WriteLine("--- Detailed Report ---");
             //PrintReport(catalog, detailedReport);
+
+            // We used Action because Method is Void and Action delegate refers only to void Mehtods
             #endregion
 
             #region Transform Products
 
             // Scenario 3 Summary List: Transform each product into a string like "Laptop 
             //($1200)". Print all results.  
-            Console.WriteLine("--- Summary List ---");
-            var summary = TransformProducts(catalog, product => $"{product.Name} (${product.Price})");
-            foreach (var p in summary)
+            //Console.WriteLine("--- Summary List ---");
+            //var summary = TransformProducts(catalog, product => $"{product.Name} (${product.Price})");
+            //foreach (var p in summary)
+            //{
+            //    Console.WriteLine(p);
+            //}
+            //Console.WriteLine();
+
+            //// Scenario 4 Price Label: Transform each product into "Expensive!" if Price > 
+            ////$100, or "Affordable" otherwise.Print each as Name: Label.
+
+            //Console.WriteLine("--- Price Labels ---");
+            //var labels
+            //    = TransformProducts(catalog, product => product.Price > 100 ? "Expensive!" : "Affordable");
+            //for (int i = 0; i < catalog.Count; i++)
+            //    Console.WriteLine($"{catalog[i].Name}: {labels[i]}");
+
+
+            // we used Func<> delegate because it refers to method that return a value not void 
+            #endregion
+
+            #region  Filter Products
+
+            // Scenario 5  Low-Stock Alert: Find products with Stock < 20 and print an alert 
+            //for each in the format: [LOW STOCK] Name: only X left! 
+
+
+
+            Console.WriteLine("--- Low-Stock Alert ---");
+            var LowStock = FilterProducts(catalog, product => product.Stock < 20);
+            foreach (var p in LowStock)
             {
-                Console.WriteLine(p);
+                Console.WriteLine($"[LOW STOCK] {p.Name}: only {p.Stock} left!");
             }
-            Console.WriteLine();
 
-            // Scenario 4 Price Label: Transform each product into "Expensive!" if Price > 
-            //$100, or "Affordable" otherwise.Print each as Name: Label.
-
-            Console.WriteLine("--- Price Labels ---");
-            var labels
-                = TransformProducts(catalog, product => product.Price > 100 ? "Expensive!" : "Affordable");
-            for (int i = 0; i < catalog.Count; i++)
-                Console.WriteLine($"{catalog[i].Name}: {labels[i]}");
-
+            // we used Predicate Delegate because it refers to a Method that takes one input and returns a bool
             #endregion
 
         }
