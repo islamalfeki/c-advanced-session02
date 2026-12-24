@@ -1,4 +1,6 @@
 ﻿using System.Collections;
+using System.Reflection.Emit;
+using System.Xml.Linq;
 
 namespace c_advanced_session02
 {
@@ -47,6 +49,16 @@ namespace c_advanced_session02
             }
         }
 
+        static List<string> TransformProducts (List<Product> products , Func<Product , string> transform )
+        {
+            List<string> result = new();
+            foreach (var product in products)
+            {
+                result.Add(transform(product));
+            }
+            return result;
+        }
+
         static void Main(string[] args)
         {
             #region Smart Product Search 
@@ -71,21 +83,45 @@ namespace c_advanced_session02
             #endregion
 
             #region Custom Report Generator 
+
+
             // 3.1  Print Reports  
             // Scenario 1  Short Report: Print each product as Name - $Price 
 
-            Action<Product> shortReport = product => Console.WriteLine($"{product.Name} - {product.Price}");
-            Console.WriteLine("--- Short Report ---");
-            PrintReport(catalog, shortReport);
+            //Action<Product> shortReport = product => Console.WriteLine($"{product.Name} - {product.Price}");
+            //Console.WriteLine("--- Short Report ---");
+            //PrintReport(catalog, shortReport);
+            //Console.WriteLine();
+
+            //// Scenario 2  Detailed Report: Print each product as [Category] Name | Price: $X | Stock: Y
+
+            //Action<Product> detailedReport
+            //    = product
+            //    => Console.WriteLine($"[{product.Category}] {product.Name} | Price: ${product.Price} | Stock: {product.Stock} ");
+            //Console.WriteLine("--- Detailed Report ---");
+            //PrintReport(catalog, detailedReport);
+            #endregion
+
+            #region Transform Products
+
+            // Scenario 3 Summary List: Transform each product into a string like "Laptop 
+            //($1200)". Print all results.  
+            Console.WriteLine("--- Summary List ---");
+            var summary = TransformProducts(catalog, product => $"{product.Name} (${product.Price})");
+            foreach (var p in summary)
+            {
+                Console.WriteLine(p);
+            }
             Console.WriteLine();
 
-            // Scenario 2  Detailed Report: Print each product as [Category] Name | Price: $X | Stock: Y
+            // Scenario 4 Price Label: Transform each product into "Expensive!" if Price > 
+            //$100, or "Affordable" otherwise.Print each as Name: Label.
 
-            Action<Product> detailedReport 
-                = product 
-                => Console.WriteLine($"[{product.Category}] {product.Name} | Price: ${product.Price} | Stock: {product.Stock} ");
-            Console.WriteLine("--- Detailed Report ---");
-            PrintReport(catalog, detailedReport);
+            Console.WriteLine("--- Price Labels ---");
+            var labels
+                = TransformProducts(catalog, product => product.Price > 100 ? "Expensive!" : "Affordable");
+            for (int i = 0; i < catalog.Count; i++)
+                Console.WriteLine($"{catalog[i].Name}: {labels[i]}");
 
             #endregion
 
