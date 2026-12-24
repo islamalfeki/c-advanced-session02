@@ -1,4 +1,6 @@
-﻿namespace c_advanced_session02
+﻿using System.Collections;
+
+namespace c_advanced_session02
 {
     internal class Program
     {
@@ -36,28 +38,57 @@
                 Console.WriteLine($"{p.Name} - ${p.Price} (Stock: {p.Stock})");
             Console.WriteLine();
         }
+
+        static void PrintReport (List<Product> products , Action<Product> action)
+        {
+            foreach (Product product in products)
+            {
+                action(product);
+            }
+        }
+
         static void Main(string[] args)
         {
             #region Smart Product Search 
             // 1. All Electronics products 
-            List<Product> Electronics = SearchProducuts(catalog , product => product.Category == "Electronics");
-            PrintResult("Electronics", Electronics);
+            //List<Product> Electronics = SearchProducuts(catalog , product => product.Category == "Electronics");
+            //PrintResult("Electronics", Electronics);
 
-            // 2. Products cheaper than $50 
-            List<Product> CheaperThanFiftyDollars = SearchProducuts(catalog, product => product.Price < 50);
-            PrintResult("Under $50", CheaperThanFiftyDollars);
+            //// 2. Products cheaper than $50 
+            //List<Product> CheaperThanFiftyDollars = SearchProducuts(catalog, product => product.Price < 50);
+            //PrintResult("Under $50", CheaperThanFiftyDollars);
 
-            // 3. Products that are in stock (Stock > 0) 
-            List<Product> InStock = SearchProducuts(catalog, product => product.Stock > 0);
-            PrintResult("In Stock", InStock);
+            //// 3. Products that are in stock (Stock > 0) 
+            //List<Product> InStock = SearchProducuts(catalog, product => product.Stock > 0);
+            //PrintResult("In Stock", InStock);
 
-            // 4. Clothing products under $100
-            List<Product> ClothingUnderHundredDollars 
-                = SearchProducuts(catalog, product => product.Category == "Clothing" && product.Price < 100);
-            PrintResult("Clothing Under $100", ClothingUnderHundredDollars);
+            //// 4. Clothing products under $100
+            //List<Product> ClothingUnderHundredDollars 
+            //    = SearchProducuts(catalog, product => product.Category == "Clothing" && product.Price < 100);
+            //PrintResult("Clothing Under $100", ClothingUnderHundredDollars);
 
 
             #endregion
+
+            #region Custom Report Generator 
+            // 3.1  Print Reports  
+            // Scenario 1  Short Report: Print each product as Name - $Price 
+
+            Action<Product> shortReport = product => Console.WriteLine($"{product.Name} - {product.Price}");
+            Console.WriteLine("--- Short Report ---");
+            PrintReport(catalog, shortReport);
+            Console.WriteLine();
+
+            // Scenario 2  Detailed Report: Print each product as [Category] Name | Price: $X | Stock: Y
+
+            Action<Product> detailedReport 
+                = product 
+                => Console.WriteLine($"[{product.Category}] {product.Name} | Price: ${product.Price} | Stock: {product.Stock} ");
+            Console.WriteLine("--- Detailed Report ---");
+            PrintReport(catalog, detailedReport);
+
+            #endregion
+
         }
 
     }
